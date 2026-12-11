@@ -199,6 +199,13 @@ const pick = (ctx, i) => {
 
 const NEW = [702, 233, 188, 52, 26]
 const SEARCH = [452, 236, 238, 46, 23] // між заголовком «Мої сни» і кнопкою нового запису
+// чотири рамки тегів намальовані в плиті: рамку без тегу закриваємо, щоб не лишалась порожня «пігулка» з хрестиком
+const TAG_PILLS = [
+  [969, 872, 140, 48, 24],
+  [1117, 872, 112, 48, 24],
+  [1237, 872, 116, 48, 24],
+  [1361, 872, 104, 48, 24],
+]
 
 export const dreams = {
   ...common('dreams', LIST_DREAMS, ROWS, [
@@ -222,6 +229,7 @@ export const dreams = {
             <Prose at={[1072, 712, 400, 106]} text={cur.analysis?.interpretation ?? ''} fs={21.25} lh={26.5} color="#ebe9e8" />
             <Zone at={[1395, 233, 44, 44, 22]} label="Edit dream" onClick={() => ctx.openModal({ name: 'dream', dream: cur })} />
             <Zone at={[1445, 233, 46, 46, 23]} label="Delete dream" onClick={() => ctx.run(del)} />
+            {TAG_PILLS.map((at, i) => !cur.symbols?.[i] && <Ov key={i} at={at} className="pill-off ov-none" />)}
           </>
         )}
         {!cur && ctx.data && <Ov at={[...GEO.dreams.detail, 22]} className="ov-none" style={{ background: COVER }} />}

@@ -29,6 +29,24 @@
   box-shadow: 0 0 calc(var(--u) * 14) rgba(240, 190, 110, 0.55), inset 0 0 calc(var(--u) * 10) rgba(240, 190, 110, 0.12);
 }
 
+/* закриває намальовану рамку тегу, для якої немає тегу (екран Dreams); м'який край, щоб латку не було видно на фоні */
+.v-app .pill-off {
+  background: #0c151e;
+  box-shadow: 0 0 calc(var(--u) * 6) calc(var(--u) * 3) #0c151e;
+}
+
+/* знак зодіаку в списку планет (екран Astrology): закриває намальований знак макета й показує справжній */
+.v-app .sign-glyph {
+  display: grid;
+  place-items: center;
+  background: #0c1923;
+  box-shadow: 0 0 calc(var(--u) * 5) calc(var(--u) * 2) #0c1923;
+  color: #e4c787;
+  font-family: 'Segoe UI Symbol', 'Noto Sans Symbols 2', 'Noto Sans Symbols', 'DejaVu Sans', sans-serif;
+  font-size: calc(var(--u) * 18);
+  line-height: 1;
+}
+
 /* закриває намальовану підсвітку, коли вона не належить виділеному рядку */
 .v-app .row-off {
   background: #0c192b;

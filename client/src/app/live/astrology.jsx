@@ -4,22 +4,40 @@ import { formatDay } from '../format.js'
 import { t } from '../../i18n/index.js'
 import { loadSettings } from './common.js'
 import { ProfileModal } from './profile.jsx'
-import { Zone } from './parts.jsx'
+import { Ov, Zone } from './parts.jsx'
 import { ReportDialog, UpgradeDialog } from './reports.jsx'
 import { CompatibilityDialog } from './CompatibilityDialog.jsx'
 import { NatalChartDialog } from './NatalChartDialog.jsx'
 import { ZodiacWheel } from './ZodiacWheel.jsx'
+import { SIGN_ARC_DEGREES, SIGN_GLYPHS } from './zodiacWheel.constants.js'
 
 const PLANETS = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto']
+// англійські id знаків від сервера (sign) у порядку зодіаку: індекс — це індекс у SIGN_GLYPHS
+const SIGNS = ['Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo', 'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces']
+// у плиті праворуч від рядків «Planets» і «Your Essentials» намальовано знаки з макета: їх закриваємо й показуємо справжні
+const PLANET_ROWS = [278.5, 311.5, 344, 375, 407.5, 440, 471, 502, 532.5, 563.5]
+const ESSENTIAL_ROWS = [659, 696, 734]
+const glyphOf = (sign) => SIGN_GLYPHS[SIGNS.indexOf(sign)] ?? ''
+function SignGlyph({ cx, cy, sign }) {
+  return (
+    <Ov at={[cx - 16, cy - 15, 33, 30, 8]} className="sign-glyph ov-none" aria-hidden="true">
+      {glyphOf(sign)}
+    </Ov>
+  )
+}
+const signOf = (natal, planet) => natal?.planets.find((p) => p.name === planet)?.sign
+// асцендент сервер віддає лише назвою мовою запиту; знак беремо з його довготи (без часу народження її немає)
+const ascendantSign = (natal) => (natal?.ascendant && natal.angles?.ascendant != null ? SIGNS[Math.floor(natal.angles.ascendant / SIGN_ARC_DEGREES) % 12] : undefined)
 const CURRENT = ['Mercury in Gemini', 'Venus in Leo', 'Mars in Taurus']
 const DASH = '—'
 
 export const astrology = {
   bind: [
     ...PLANETS.map((find) => ({ find, offset: 1, key: `pl.${find}`, rx: 1426 })), // знаки вирівняні по правому краю, перед значком планети
-    { find: 'Sun Sign', offset: 1, key: 'ess.sun', maxw: 62 },
-    { find: 'Moon Sign', offset: 1, key: 'ess.moon', maxw: 62 },
-    { find: 'Ascendant', offset: 1, key: 'ess.asc', maxw: 62 },
+    // знаки праворуч вирівняні по правому краю перед значком знаку (довгий «Sagittarius» інакше налазив на значок)
+    { find: 'Sun Sign', offset: 1, key: 'ess.sun', maxw: 78, rx: 936 },
+    { find: 'Moon Sign', offset: 1, key: 'ess.moon', maxw: 78, rx: 936 },
+    { find: 'Ascendant', offset: 1, key: 'ess.asc', maxw: 78, rx: 936 },
     ...CURRENT.map((find, i) => ({ find, key: `cur${i}` })),
     { find: 'New Moon', key: 'ev0.name', maxw: 85 }, // праворуч одразу дата
     { find: 'Nov 1, 2026', key: 'ev0.date' },
@@ -53,6 +71,16 @@ export const astrology = {
     return (
       <>
         {chart && <ZodiacWheel planets={chart.planets} aspects={chart.aspects} houses={natal?.houses} angles={natal?.angles} label={t('Zodiac wheel')} />}
+        {ctx.data && (
+          <>
+            {PLANETS.map((name, i) => (
+              <SignGlyph key={name} cx={1447} cy={PLANET_ROWS[i]} sign={signOf(natal, name)} />
+            ))}
+            {[signOf(natal, 'Sun'), signOf(natal, 'Moon'), ascendantSign(natal)].map((sign, i) => (
+              <SignGlyph key={i} cx={953} cy={ESSENTIAL_ROWS[i]} sign={sign} />
+            ))}
+          </>
+        )}
         {need && (
           <div className="toast" role="status">
             {t('Add your birth date to see your natal chart')}
