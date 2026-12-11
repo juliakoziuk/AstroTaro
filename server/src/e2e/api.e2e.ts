@@ -132,6 +132,7 @@ describe('records belong to their owner', () => {
   let c: Awaited<ReturnType<Harness['register']>>
   const ids: Record<string, string> = {}
   before(async () => {
+    h.resetLimits() // ліміт реєстрацій діє на всю адресу, а попередні набори вже створили акаунти
     a = await h.register('Anna')
     c = await h.register('Boris')
   })
@@ -198,6 +199,7 @@ describe('records belong to their owner', () => {
 describe('plans and consent', () => {
   let u: Awaited<ReturnType<Harness['register']>>
   before(async () => {
+    h.resetLimits() // ліміт реєстрацій діє на всю адресу, а попередні набори вже створили акаунти
     u = await h.register()
   })
 
@@ -233,6 +235,7 @@ describe('plans and consent', () => {
 describe('onboarding', () => {
   let u: Awaited<ReturnType<Harness['register']>>
   before(async () => {
+    h.resetLimits() // ліміт реєстрацій діє на всю адресу, а попередні набори вже створили акаунти
     u = await h.register()
   })
 
@@ -287,6 +290,7 @@ describe('"did it come true?"', () => {
   let id: string
   const BODY = { spreadId: 'three', question: 'Will the project launch on time?', cards: [{ id: 5, reversed: false }, { id: 9, reversed: true }, { id: 3, reversed: false }] }
   before(async () => {
+    h.resetLimits() // ліміт реєстрацій діє на всю адресу, а попередні набори вже створили акаунти
     owner = await h.register()
     stranger = await h.register()
     id = (await h.api('POST', '/spreads', { token: owner.token, body: BODY })).body.id
@@ -344,6 +348,7 @@ describe('search, tags and paging of dreams and the journal', () => {
   const dream = (title: string, text: string, extra: object = {}) => h.api('POST', '/dreams', { token: u.token, body: { title, text, ...extra } })
   const titles = (r: { body: { title: string }[] }) => r.body.map((d) => d.title).sort()
   before(async () => {
+    h.resetLimits() // ліміт реєстрацій діє на всю адресу, а попередні набори вже створили акаунти
     u = await h.register()
     other = await h.register()
     await dream('Whale', 'A huge whale in the ocean', { mood: 'calm', symbols: ['whale', 'sea'], date: '2026-03-10T10:00:00.000Z' })
@@ -811,6 +816,7 @@ describe('email verification and password reset', () => {
   const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
   let u: Awaited<ReturnType<Harness['register']>>
   before(async () => {
+    h.resetLimits() // ліміт реєстрацій діє на всю адресу, а попередні набори вже створили акаунти
     u = await h.register('Олена')
   })
 
