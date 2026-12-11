@@ -1,29 +1,56 @@
-# AstroTaro
+# MYSTIQ (AstroTaro)
+
+**Особистий застосунок для таро, астрології та щоденника снів з AI-компаньйоном.** Розклади карт із тлумаченнями, натальна карта й прогноз, сумісність, аналіз снів і щоденник. Інтерфейс англійською та українською.
+
+## Можливості
+
+- **Таро.** Карта дня, швидкі, детальні й глибинні розклади з тлумаченням кожної позиції. Розкладом можна поділитися публічним посиланням, яке будь-коли відкликається.
+- **Астрологія.** Натальна карта з будинками, прогноз на день, тиждень і місяць, синастрія (сумісність двох людей). Положення планет рахуються локально через `astronomy-engine`.
+- **Сни та щоденник.** Записи з тегами, настроєм і пошуком (`#море` у пошуку фільтрує за тегом), аналіз символів сну.
+- **AI-компаньйон.** Тлумачення й відповіді генерує LLM (будь-який OpenAI-сумісний провайдер, напр. Groq або локальна Ollama). Без ключа працюють шаблонні тексти. У налаштуваннях приватності користувач сам вирішує, чи бачить AI його сни, щоденник і розклади.
+- **Тарифи Free / Pro / Premium.** Ліміти рахуються на сервері в транзакції, тож паралельні запити їх не обійдуть. Оплата через Stripe, стан підписки приходить вебхуками.
+- **Акаунт.** JWT, підтвердження пошти, скидання пароля одноразовим посиланням, ліміти спроб входу, експорт усіх своїх даних.
+
+## Стек
+
+| Частина | Технології |
+| --- | --- |
+| Фронтенд (`client/`) | React 19, Vite, Vitest + Testing Library, власна i18n (EN/УК) |
+| Бекенд (`server/`) | NestJS, Sequelize, PostgreSQL 16, Swagger, nodemailer, Stripe |
+| Астрономія | `astronomy-engine` |
+| Інфраструктура | Docker Compose (локальна БД), GitHub Actions CI, Render + Neon + Cloudflare Pages |
+
+## Запуск локально
+
+Потрібні Node.js 22 і Docker.
+
+```bash
+docker compose up -d                              # PostgreSQL на 127.0.0.1:5432
+cp server/.env.example server/.env
+npm --prefix client install
+npm --prefix server install --legacy-peer-deps
+npm --prefix server run migrate                   # створює схему бази
+npm run run:all                                   # клієнт і API разом
+```
+
+API: `http://localhost:3000/api`, Swagger: `http://localhost:3000/api/docs`. Подробиці про API, безпеку й тарифи є в [`server/README.md`](server/README.md), деплой на безкоштовні сервіси описано в [`DEPLOY.md`](DEPLOY.md).
+
+## Тести
+
+```bash
+npm test               # юніт-тести клієнта й сервера
+npm run test:e2e       # наскрізні тести API
+npm run lint
+npm --prefix client run i18n:check   # усі фрази перекладені
+```
+
+Ті самі перевірки запускає CI на кожен push і pull request.
 
 ## Структура репозиторію
 
-- `client/` — фронтенд (React + Vite): `src/`, `public/`, HTML-входи, скрипти збірки плит і перевірок (`client/scripts/`).
-- `server/` — API на NestJS (PostgreSQL через `docker-compose.yml`).
-- `assets/` — вихідні зображення для скриптів збірки: `cards/`, `imgase/` (макети екранів), `reference/`, `design/`, `img.png`.
-- Корінь: `npm run run:all` (клієнт + сервер разом), `npm run run:frontend`, `npm run run:backend`, `npm run build`, `npm test`, `npm run lint`.
-  Команди клієнта (`i18n:check`, `app:*`, `landing:*`, `login:*`) запускайте з `client/`: `npm --prefix client run i18n:check`.
-
-# React + Vite
-
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
-
-Currently, two official plugins are available:
-
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+- `client/` — фронтенд: `src/` (застосунок, лендінг, вхід), `public/`, HTML-входи й скрипти збірки та перевірок (`client/scripts/`).
+- `server/` — API на NestJS, SQL-міграції в `server/migrations/`.
+- `assets/` — вихідні зображення для скриптів збірки: карти, макети екранів, референси.
 
 ## Мови інтерфейсу
 
